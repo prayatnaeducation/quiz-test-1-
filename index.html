@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajasthan GK Quiz - Prayatna Education By Devendra Singh</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a clean, educational interface */
+        :root {
+            --primary-color: #10b981; /* Emerald 500 */
+            --secondary-color: #3b82f6; /* Blue 500 */
+            --bg-color: #f3f4f6; /* Gray 100 */
+            --card-bg: #ffffff;
+            --text-color: #1f2937; /* Gray 800 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        .option-button {
+            transition: all 0.2s;
+        }
+        .option-button:hover:not(.selected) {
+            background-color: #f3f4f6;
+            border-color: var(--secondary-color);
+        }
+        .selected {
+            background-color: #bfdbfe; /* Blue 200 */
+            border-color: var(--secondary-color);
+            font-weight: 600;
+        }
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: var(--primary-color) !important;
+            font-weight: 700;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Branding -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold text-gray-900">
+                <span class="text-4xl text-emerald-500">P</span><span class="text-3xl text-blue-500">rayatna</span> Education
+            </h1>
+            <p class="text-sm font-semibold text-gray-600 hidden sm:block">By Devendra Singh</p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
+        <div id="quiz-container" class="bg-white p-6 md:p-8 rounded-xl shadow-2xl">
+            
+            <!-- Progress Bar -->
+            <div id="progress-area" class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="question-counter" class="text-sm font-medium text-blue-600">प्र. 1 / 70</span>
+                    <span id="progress-percent" class="text-sm font-medium text-gray-500">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question and Options Area -->
+            <div id="question-area">
+                <!-- Question and options will be injected here by JavaScript -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="mt-8 flex justify-between gap-4">
+                <button id="prev-btn" class="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg shadow-md hover:bg-gray-400 transition-colors disabled:opacity-50" disabled>
+                    &#8592; पिछला
+                </button>
+                <button id="next-btn" class="px-6 py-2 bg-blue-500 text-white font-semibold rounded-lg shadow-lg hover:bg-blue-600 transition-colors">
+                    अगला &#8594;
+                </button>
+                <button id="submit-btn" class="px-6 py-2 bg-emerald-500 text-white font-semibold rounded-lg shadow-lg hover:bg-emerald-600 transition-colors hidden">
+                    परिणाम देखें
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Result Screen (Initially Hidden) -->
+        <div id="result-screen" class="hidden bg-white p-8 rounded-xl shadow-2xl mt-8">
+            <h2 class="text-3xl font-bold text-center text-emerald-600 mb-6">क्विज़ परिणाम</h2>
+            <div class="space-y-4">
+                <p class="text-lg font-medium">कुल प्रश्न: <span class="font-bold text-gray-800">70</span></p>
+                <p class="text-lg font-medium">आपके सही उत्तर: <span id="correct-count" class="text-2xl font-extrabold text-emerald-600">0</span></p>
+                <p class="text-lg font-medium">आपका स्कोर: <span id="final-score" class="text-2xl font-extrabold text-blue-600">0%</span></p>
+            </div>
+            
+            <button id="review-btn" class="w-full mt-8 px-6 py-3 bg-blue-500 text-white font-bold rounded-lg shadow-lg hover:bg-blue-600 transition-colors">
+                उत्तरों की समीक्षा करें
+            </button>
+            <button id="restart-btn" class="w-full mt-4 px-6 py-3 bg-gray-500 text-white font-bold rounded-lg shadow-lg hover:bg-gray-600 transition-colors">
+                फिर से शुरू करें
+            </button>
+        </div>
+        
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-100 mt-8 py-4">
+        <div class="max-w-4xl mx-auto text-center text-gray-500 text-sm">
+            © 2024 Prayatna Education by Devendra Singh. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                q: "राजस्थान का राज्य वृक्ष क्या है?",
+                options: ["रोहिड़ा", "खेजड़ी", "बबूल", "पीपल"],
+                answer: "खेजड़ी"
+            },
+            {
+                q: "खेजड़ी का वैज्ञानिक नाम क्या है?",
+                options: ["टेकोमेला उण्डुलैटा", "प्रोसोपिस सिनेरेरिया", "गजेला बेनेट्टी", "कोरियोटिस नाइग्रिसेप्स"],
+                answer: "प्रोसोपिस सिनेरेरिया"
+            },
+            {
+                q: "'राजस्थान का कल्पवृक्ष' किस वृक्ष को कहा जाता है?",
+                options: ["रोहिड़ा", "बबूल", "खेजड़ी", "शीशम"],
+                answer: "खेजड़ी"
+            },
+            {
+                q: "खेजड़ी को पंजाबी व हरियाणवी भाषा में क्या कहते हैं?",
+                options: ["सीमलो", "जांटी", "शमी", "खोखा"],
+                answer: "जांटी"
+            },
+            {
+                q: "खेजड़ी वृक्ष की पूजा किस पर्व पर की जाती है?",
+                options: ["होली", "दीपावली", "विजयादशमी (दशहरा)", "जन्माष्टमी"],
+                answer: "विजयादशमी (दशहरा)"
+            },
+            {
+                q: "खेजड़ली बलिदान की घटना किस वर्ष हुई थी?",
+                options: ["1700 ई.", "1730 ई.", "1750 ई.", "1780 ई."],
+                answer: "1730 ई."
+            },
+            {
+                q: "अमृता देवी बिश्नोई पुरस्कार किस वर्ष प्रारंभ किया गया?",
+                options: ["1991", "1994", "1983", "2013"],
+                answer: "1994"
+            },
+            {
+                q: "खेजड़ी के संरक्षण के लिए कौन-सा विशेष अभियान (1991 में) चलाया गया था?",
+                options: ["ऑपरेशन रोहिड़ा", "ऑपरेशन खेजड़ा", "खेजड़ी बचाओ", "थार अभियान"],
+                answer: "ऑपरेशन खेजड़ा"
+            },
+            {
+                q: "राजस्थान का राज्य पुष्प क्या है?",
+                options: ["कमल", "गुलाब", "रोहिड़ा", "पलाश"],
+                answer: "रोहिड़ा"
+            },
+            {
+                q: "रोहिड़ा का वैज्ञानिक नाम क्या है?",
+                options: ["प्रोसोपिस सिनेरेरिया", "टेकोमेला उण्डुलैटा", "कोरियोटिस नाइग्रिसेप्स", "गजेला बेनेट्टी"],
+                answer: "टेकोमेला उण्डुलैटा"
+            },
+            {
+                q: "रोहिड़ा को किस उपनाम से जाना जाता है?",
+                options: ["मरुशोभा", "मारवाड़ टीक", "A और B दोनों", "रेगिस्तान का गुलाब"],
+                answer: "A और B दोनों"
+            },
+            {
+                q: "राजस्थान का राज्य पशु (वन्यजीव श्रेणी) कौन-सा है?",
+                options: ["ऊँट", "चिंकारा", "तेंदुआ", "गोडावण"],
+                answer: "चिंकारा"
+            },
+            {
+                q: "चिंकारा का वैज्ञानिक नाम क्या है?",
+                options: ["कोरियोटिस नाइग्रिसेप्स", "गजेला बेनेट्टी", "प्रोसोपिस सिनेरेरिया", "टैकोमेला उण्डुलैटा"],
+                answer: "गजेला बेनेट्टी"
+            },
+            {
+                q: "चिंकारा मुख्यतः किस प्रजाति का पशु है?",
+                options: ["कैमेलिड", "एन्टीलोप", "बोवाइन", "फेलिड"],
+                answer: "एन्टीलोप"
+            },
+            {
+                q: "राजस्थान का राज्य पक्षी क्या है?",
+                options: ["मोर", "गोडावण", "सारस", "हंस"],
+                answer: "गोडावण"
+            },
+            {
+                q: "गोडावण का उपनाम क्या है?",
+                options: ["पाल-मोरड़ी", "हुकना", "सोहन चिड़िया", "उपरोक्त सभी"],
+                answer: "उपरोक्त सभी"
+            },
+            {
+                q: "गोडावण को IUCN की रेड डाटा बुक में किस श्रेणी में रखा गया है?",
+                options: ["संकटमुक्त", "संकटग्रस्त प्रजाति (Critically Endangered)", "असुरक्षित", "खतरे से बाहर"],
+                answer: "संकटग्रस्त प्रजाति (Critically Endangered)"
+            },
+            {
+                q: "प्रोजेक्ट ग्रेट इंडियन बस्टर्ड (GIB) कब शुरू किया गया?",
+                options: ["5 जून 2013", "31 अक्टूबर 1983", "22 मई 1981", "16 सितंबर 2014"],
+                answer: "5 जून 2013"
+            },
+            {
+                q: "राजस्थान का राज्य पशु (पशुधन श्रेणी) ऊँट को कब घोषित किया गया?",
+                options: ["1983", "1981", "2014", "2016"],
+                answer: "2014"
+            },
+            {
+                q: "ऊँट पालक जाति कौन-सी है जो पाली जिले में पाई जाती है?",
+                options: ["भील", "मीणा", "रेबारी या रायका", "गरासिया"],
+                answer: "रेबारी या रायका"
+            },
+            {
+                q: "ऊँटों के देवता के रूप में किन्हें पूजा जाता है?",
+                options: ["गोगाजी", "पाबूजी", "रामदेवजी", "तेजाजी"],
+                answer: "पाबूजी"
+            },
+            {
+                q: "ऊँटनी के दूध में कौन-सा विटामिन प्रचुर मात्रा में पाया जाता है, जो मधुमेह के लिए उपयोगी है?",
+                options: ["विटामिन D", "विटामिन C", "विटामिन B12", "विटामिन E"],
+                answer: "विटामिन C"
+            },
+            {
+                q: "राष्ट्रीय ऊँट अनुसंधान केंद्र (NRCC) कहाँ स्थित है?",
+                options: ["जोधपुर", "जैसलमेर", "बीकानेर (जोड़बीड़)", "जयपुर"],
+                answer: "बीकानेर (जोड़बीड़)"
+            },
+            {
+                q: "ऊँट के गले का आभूषण क्या कहलाता है?",
+                options: ["गिरबाण", "मोरखा", "गोड़िया", "गोरबन्द"],
+                answer: "गोरबन्द"
+            },
+            {
+                q: "ऊँट की काठी (सवारी के लिए) को क्या कहते हैं?",
+                options: ["पलाण", "झाड़", "कड़ी", "पर्दा"],
+                answer: "पलाण"
+            },
+            {
+                q: "राजस्थान का राज्य खेल क्या है, जिसकी घोषणा 1948 में हुई थी?",
+                options: ["कबड्डी", "हॉकी", "बास्केटबॉल", "क्रिकेट"],
+                answer: "बास्केटबॉल"
+            },
+            {
+                q: "घूमर नृत्य को 'नृत्यों का सिरमौर' कहते हैं। इसमें केवल कौन भाग लेता है?",
+                options: ["पुरुष", "महिलाएँ", "बच्चे", "पुरुष और महिलाएँ"],
+                answer: "महिलाएँ"
+            },
+            {
+                q: "'केसरिया बालम' गीत को अंतर्राष्ट्रीय ख्याति किसने दिलाई?",
+                options: ["मांगी बाई", "अल्लाह जिलाई बाई", "गौरी देवी", "सीमा मिश्रा"],
+                answer: "अल्लाह जिलाई बाई"
+            },
+            {
+                q: "राजस्थान दिवस कब मनाया जाता है?",
+                options: ["1 नवंबर", "30 मार्च", "18 अप्रैल", "15 अगस्त"],
+                answer: "30 मार्च"
+            },
+            {
+                q: "'जांगल प्रदेश' की राजधानी क्या थी?",
+                options: ["मथुरा", "विराटनगर", "अहिच्छत्रपुर (नागौर)", "भीनमाल"],
+                answer: "अहिच्छत्रपुर (नागौर)"
+            },
+            {
+                q: "'यौधेय प्रदेश' वर्तमान में किन क्षेत्रों को कहा जाता था?",
+                options: ["उदयपुर", "अजमेर", "गंगानगर-हनुमानगढ़", "भीलवाड़ा-चित्तौड़गढ़"],
+                answer: "गंगानगर-हनुमानगढ़"
+            },
+            {
+                q: "भरतपुर, धौलपुर, करौली क्षेत्र का प्राचीन नाम क्या था, जिसकी राजधानी मथुरा थी?",
+                options: ["मत्स्य प्रदेश", "शूरसेन प्रदेश", "गुर्जरत्रा", "वागड़"],
+                answer: "शूरसेन प्रदेश"
+            },
+            {
+                q: "अलवर, जयपुर, भरतपुर का क्षेत्र प्राचीन काल में किस नाम से जाना जाता था?",
+                options: ["मेवात", "गिरवा", "मत्स्य प्रदेश", "वागड़"],
+                answer: "मत्स्य प्रदेश"
+            },
+            {
+                q: "'गिरवा' किस क्षेत्र का प्राचीन नाम है?",
+                options: ["जोधपुर का दक्षिणी भाग", "उदयपुर के आसपास का पहाड़ी क्षेत्र", "बाँसवाड़ा-डूंगरपुर", "सिरोही"],
+                answer: "उदयपुर के आसपास का पहाड़ी क्षेत्र"
+            },
+            {
+                q: "'भोमट' क्षेत्र में कौन से जिले शामिल हैं?",
+                options: ["अजमेर-नागौर", "डूंगरपुर-उदयपुर-सिरोही", "अलवर-भरतपुर", "भीलवाड़ा-चित्तौड़गढ़"],
+                answer: "डूंगरपुर-उदयपुर-सिरोही"
+            },
+            {
+                q: "जैसलमेर क्षेत्र का प्राचीन नाम क्या था?",
+                options: ["वामर देश", "माड़ / वल्ल / पाट्-अंचल", "खेरी", "प्रपाथ"],
+                answer: "माड़ / वल्ल / पाट्-अंचल"
+            },
+            {
+                q: "जोधपुर का दक्षिणी भाग प्राचीन काल में क्या कहलाता था?",
+                options: ["गुर्जरत्रा", "मालानी", "खदूर", "बाण"],
+                answer: "गुर्जरत्रा"
+            },
+            {
+                q: "डूंगरपुर और बाँसवाड़ा का क्षेत्र किस नाम से जाना जाता था?",
+                options: ["कांठल", "मेवात", "वागड़", "अर्बुद देश"],
+                answer: "वागड़"
+            },
+            {
+                q: "'कांठल' किस क्षेत्र को कहते हैं?",
+                options: ["चम्बल नदी का बहाव क्षेत्र", "माही नदी का किनारा (प्रतापगढ़)", "सिरोही", "अजमेर"],
+                answer: "माही नदी का किनारा (प्रतापगढ़)"
+            },
+            {
+                q: "सिरोही क्षेत्र का प्राचीन नाम क्या था?",
+                options: ["अर्बुद देश", "शिव", "मेवात", "राढ"],
+                answer: "अर्बुद देश"
+            },
+            {
+                q: "जालोर के भीनमाल का प्राचीन नाम क्या था?",
+                options: ["खेरी", "माल खेराड़", "श्रीमाल / श्नीमंत", "कानून"],
+                answer: "श्रीमाल / श्नीमंत"
+            },
+            {
+                q: "अजमेर क्षेत्र को प्राचीन काल में किस नाम से जाना जाता था?",
+                options: ["बीहड़", "सपादलक्ष", "उपापदि", "कोठोठी"],
+                answer: "सपादलक्ष"
+            },
+            {
+                q: "चम्बल नदी का बहाव क्षेत्र किस नाम से जाना जाता है?",
+                options: ["भोमट", "बीहड़", "गिरवा", "राढ"],
+                answer: "बीहड़"
+            },
+            {
+                q: "सीकर, झुंझुनूं, चूरू (शेखावाटी) के लिए कौन-सा प्राचीन नाम दिया गया है?",
+                options: ["बैलदेश", "उपापदि", "भड़ाणक", "खंडार"],
+                answer: "उपापदि"
+            },
+            {
+                q: "'गुहिलत्रा' या 'उजाड़' किस क्षेत्र का प्राचीन नाम था?",
+                options: ["अजमेर", "बीकानेर", "उदयपुर", "जालोर"],
+                answer: "उदयपुर"
+            },
+            {
+                q: "'बृजनगर' या 'वृन्दावती' किस स्थान का प्राचीन नाम है?",
+                options: ["झालरापाटन (झालावाड़) / बूँदी", "भीनमाल", "चित्तौड़गढ़", "अलवर"],
+                answer: "झालरापाटन (झालावाड़) / बूँदी"
+            },
+            {
+                q: "'राजस्थान का हृदय' किस जिले को कहा जाता है?",
+                options: ["जयपुर", "जोधपुर", "अजमेर", "उदयपुर"],
+                answer: "अजमेर"
+            },
+            {
+                q: "'झीलों की नगरी' के नाम से कौन-सा शहर प्रसिद्ध है?",
+                options: ["जयपुर", "अजमेर", "उदयपुर", "कोटा"],
+                answer: "उदयपुर"
+            },
+            {
+                q: "'पूर्व का वेनिस' किस शहर को कहते हैं?",
+                options: ["जयपुर", "जोधपुर", "उदयपुर", "बीकानेर"],
+                answer: "उदयपुर"
+            },
+            {
+                q: "'राजस्थान का मैनचेस्टर' किसे कहते हैं?",
+                options: ["कोटा", "जयपुर", "भीलवाड़ा", "अलवर"],
+                answer: "भीलवाड़ा"
+            },
+            {
+                q: "'सौ द्वीपों का शहर' (City of Hundred Islands) किसे कहते हैं?",
+                options: ["उदयपुर", "बाँसवाड़ा", "डूंगरपुर", "प्रतापगढ़"],
+                answer: "बाँसवाड़ा"
+            },
+            {
+                q: "'राजस्थान का कानपुर' और 'शिक्षा का तीर्थ स्थल' किस शहर को कहा जाता है?",
+                options: ["कोटा", "उदयपुर", "जयपुर", "बीकानेर"],
+                answer: "कोटा"
+            },
+            {
+                q: "'राजस्थान का नागपुर' किस जिले को कहते हैं?",
+                options: ["कोटा", "झालावाड़", "बूंदी", "बारां"],
+                answer: "झालावाड़"
+            },
+            {
+                q: "'अन्न का कटोरा' या 'अन्न भंडार' किस जिले को कहा जाता है?",
+                options: ["बीकानेर", "जैसलमेर", "श्रीगंगानगर", "हनुमानगढ़"],
+                answer: "श्रीगंगानगर"
+            },
+            {
+                q: "'स्वर्ण नगरी' (Golden City) किस शहर का उपनाम है?",
+                options: ["जोधपुर", "जैसलमेर", "जालौर", "जयपुर"],
+                answer: "जैसलमेर"
+            },
+            {
+                q: "'राजस्थान का अंडमान' किसे कहते हैं?",
+                options: ["उदयपुर", "जैसलमेर", "जोधपुर", "बीकानेर"],
+                answer: "जैसलमेर"
+            },
+            {
+                q: "'राजस्थान का सिंह द्वार' किस जिले को कहते हैं?",
+                options: ["भरतपुर", "धौलपुर", "अलवर", "जयपुर"],
+                answer: "अलवर"
+            },
+            {
+                q: "'जलमहलों की नगरी' के नाम से कौन-सा स्थान प्रसिद्ध है?",
+                options: ["उदयपुर", "डीग (भरतपुर)", "भीलवाड़ा", "कोटा"],
+                answer: "डीग (भरतपुर)"
+            },
+            {
+                q: "'राजस्थान का गौरव' और 'किलों का सिरमौर' किस दुर्ग को कहा जाता है?",
+                options: ["चित्तौड़गढ़", "कुम्भलगढ़", "रणथम्भौर", "तारागढ़"],
+                answer: "चित्तौड़गढ़"
+            },
+            {
+                q: "'राजस्थान का खजुराहो' किसे कहा जाता है?",
+                options: ["भिंडदेवरा (बारां)", "जगत (उदयपुर)", "किराडू (बाड़मेर)", "आमेर (जयपुर)"],
+                answer: "किराडू (बाड़मेर)"
+            },
+            {
+                q: "हाड़ौती का खजुराहो / मिनी खजुराहो कौन-सा है?",
+                options: ["किराडू", "भिंडदेवरा (बारां)", "जगत", "विजय स्तम्भ"],
+                answer: "भिंडदेवरा (बारां)"
+            },
+            {
+                q: "'थार का घड़ा' किस नलकूप को कहते हैं?",
+                options: ["चांदन नलकूप (जैसलमेर)", "जवाई बाँध", "लूणकरणसर", "पुष्कर"],
+                answer: "चांदन नलकूप (जैसलमेर)"
+            },
+            {
+                q: "'राजस्थान का राजकोट' (मूंगफली उत्पादन के कारण) किसे कहते हैं?",
+                options: ["बीकानेर (लूणकरणसर)", "जोधपुर", "अजमेर", "नागौर"],
+                answer: "लूणकरणसर (बीकानेर)"
+            },
+            {
+                q: "'मरुस्थल का प्रवेश द्वार' किस शहर को कहते हैं?",
+                options: ["जयपुर", "जोधपुर", "भरतपुर", "धौलपुर"],
+                answer: "जोधपुर"
+            },
+            {
+                q: "'रेड डायमंड सिटी' के नाम से किस जिले को जाना जाता है?",
+                options: ["जयपुर", "जोधपुर", "धौलपुर", "टोंक"],
+                answer: "धौलपुर"
+            },
+            {
+                q: "'नवाबों का शहर' किस जिले का उपनाम है?",
+                options: ["कोटा", "टोंक", "बूंदी", "झालावाड़"],
+                answer: "टोंक"
+            },
+            {
+                q: "'राजस्थान का जिब्राल्टर' किस दुर्ग को कहा जाता है?",
+                options: ["चित्तौड़गढ़ दुर्ग", "तारागढ़ दुर्ग (अजमेर)", "मेहरानगढ़", "जैसलमेर दुर्ग"],
+                answer: "तारागढ़ दुर्ग (अजमेर)"
+            },
+            {
+                q: "'मरुगंगा' या 'मारवाड़ की जीवन रेखा' किस परियोजना को कहते हैं?",
+                options: ["चम्बल नदी", "माही नदी", "इन्दिरा गाँधी नहर", "बनास नदी"],
+                answer: "इन्दिरा गाँधी नहर"
+            },
+            {
+                q: "'राजस्थान का पंजाब' किस स्थान को कहा जाता है?",
+                options: ["सांचौर (जालोर)", "हनुमानगढ़", "भरतपुर", "झालावाड़"],
+                answer: "सांचौर (जालोर)"
+            },
+            {
+                q: "'राजस्थान की कामधेनु' किस नदी को कहा जाता है?",
+                options: ["माही नदी", "लूनी नदी", "बनास नदी", "चम्बल नदी"],
+                answer: "चम्बल नदी"
+            },
+            {
+                q: "'तीर्थों का मामा' किसे कहा जाता है?",
+                options: ["मचकुंड (धौलपुर)", "पुष्कर (अजमेर)", "रामदेवरा", "कोलायत"],
+                answer: "पुष्कर (अजमेर)"
+            },
+            {
+                q: "'हाड़ौती का ताजमहल' किसे कहते हैं?",
+                options: ["जसवंत थड़ा", "अबला मीणी का महल (कोटा)", "काकाजी की दरगाह", "विजय स्तम्भ"],
+                answer: "अबला मीणी का महल (कोटा)"
+            },
+            {
+                q: "राजस्थान का सबसे शुष्क स्थान कौन-सा है?",
+                options: ["माउंट आबू", "चूरू", "झालावाड़", "फलौदी (जोधपुर)"],
+                answer: "फलौदी (जोधपुर)"
+            },
+            {
+                q: "राजस्थान का सबसे आर्द्र जिला कौन-सा है?",
+                options: ["सिरोही", "झालावाड़", "चूरू", "बाँसवाड़ा"],
+                answer: "झालावाड़"
+            },
+            {
+                q: "'राजस्थान का शिमला' और 'बरखायंस्क' किस स्थान को कहा जाता है?",
+                options: ["झालावाड़", "जयपुर", "माउंट आबू (सिरोही)", "चूरू"],
+                answer: "माउंट आबू (सिरोही)"
+            },
+            {
+                q: "'राजस्थान की धातु नगरी' और 'औजारों की नगरी' किस जिले को कहते हैं?",
+                options: ["अजमेर", "भीलवाड़ा", "नागौर", "कोटा"],
+                answer: "नागौर"
+            },
+            {
+                q: "गोडावण का वैज्ञानिक नाम क्या है?",
+                options: ["कोरियोटिस नाइग्रिसेप्स", "गजेला बेनेट्टी", "टेकोमेला उण्डुलैटा", "प्रोसोपिस सिनेरेरिया"],
+                answer: "कोरियोटिस नाइग्रिसेप्स"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let isReviewMode = false;
+
+        // DOM elements
+        const questionArea = document.getElementById('question-area');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultScreen = document.getElementById('result-screen');
+        const correctCountEl = document.getElementById('correct-count');
+        const finalScoreEl = document.getElementById('final-score');
+        const reviewBtn = document.getElementById('review-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Function to render the current question
+        function renderQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const currentQ = quizData[currentQuestionIndex];
+            const currentAnswer = userAnswers[currentQuestionIndex];
+
+            // Update counter and progress bar
+            questionCounter.textContent = `प्र. ${currentQuestionIndex + 1} / ${quizData.length}`;
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+
+            let html = `
+                <h3 class="text-xl md:text-2xl font-bold mb-6 text-gray-800">${currentQ.q}</h3>
+                <div class="space-y-4" id="options-list">
+            `;
+
+            currentQ.options.forEach((option, index) => {
+                let classes = 'option-button w-full text-left px-5 py-3 border-2 rounded-xl text-lg font-medium shadow-sm transition-all duration-150';
+
+                if (isReviewMode) {
+                    if (option === currentQ.answer) {
+                        classes += ' correct bg-emerald-100 border-emerald-500';
+                    } else if (option === currentAnswer && option !== currentQ.answer) {
+                        classes += ' incorrect bg-red-100 border-red-500';
+                    } else if (option === currentAnswer) {
+                         // Correctly selected in review mode
+                        classes += ' correct bg-emerald-100 border-emerald-500';
+                    } else {
+                        classes += ' border-gray-300 bg-white';
+                    }
+                } else if (option === currentAnswer) {
+                    classes += ' selected';
+                } else {
+                    classes += ' border-gray-300 bg-white hover:bg-gray-50';
+                }
+
+                html += `
+                    <button data-option="${option}" class="${classes}" ${isReviewMode ? 'disabled' : ''}>
+                        ${String.fromCharCode(65 + index)}. ${option}
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+            questionArea.innerHTML = html;
+            
+            // Add event listeners to options if not in review mode
+            if (!isReviewMode) {
+                document.querySelectorAll('.option-button').forEach(button => {
+                    button.addEventListener('click', handleOptionClick);
+                });
+            }
+
+            updateNavigationButtons();
+        }
+
+        // Function to handle option selection
+        function handleOptionClick(event) {
+            const selectedOption = event.target.dataset.option;
+            userAnswers[currentQuestionIndex] = selectedOption;
+
+            // Update UI for selection
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected', 'bg-blue-200', 'border-blue-500', 'font-semibold');
+                btn.classList.add('bg-white', 'border-gray-300');
+            });
+
+            event.target.classList.add('selected', 'bg-blue-200', 'border-blue-500', 'font-semibold');
+            event.target.classList.remove('bg-white', 'border-gray-300');
+        }
+
+        // Function to update navigation buttons state
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // Navigation handlers
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        });
+
+        submitBtn.addEventListener('click', showResults);
+
+        // Function to show results
+        function showResults() {
+            let correctCount = 0;
+            quizData.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = (correctCount / quizData.length) * 100;
+
+            quizContainer.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Populate result screen
+            correctCountEl.textContent = correctCount;
+            finalScoreEl.textContent = `${score.toFixed(2)}%`;
+
+            isReviewMode = false; // Reset review mode for next time
+        }
+        
+        // Review Answers
+        reviewBtn.addEventListener('click', () => {
+            isReviewMode = true;
+            currentQuestionIndex = 0;
+            resultScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            // Update UI for review mode
+            submitBtn.classList.add('hidden');
+            nextBtn.textContent = 'अगला (समीक्षा)';
+            
+            renderQuestion();
+        });
+
+        // Restart Quiz
+        restartBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            isReviewMode = false;
+            
+            resultScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            // Reset navigation button text
+            nextBtn.textContent = 'अगला →';
+            
+            renderQuestion();
+        });
+
+        // Initial render
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
